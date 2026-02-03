@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VALO Studios | Client Intake & AI Analysis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            valo: {
+              dark: '#0a0a0f',
+              darker: '#050508',
+              card: '#12121a',
+              purple: '#8b5cf6',
+              cyan: '#06b6d4',
+              pink: '#ec4899',
+              accent: '#6366f1',
+              success: '#22c55e',
+              warning: '#f59e0b',
+              danger: '#ef4444'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.5s ease-out',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+            'gradient': 'gradient 3s ease infinite',
+            'float': 'float 6s ease-in-out infinite'
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' }
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 20px rgba(139, 92, 246, 0.3)' },
+              '50%': { boxShadow: '0 0 40px rgba(139, 92, 246, 0.6)' }
+            },
+            gradient: {
+              '0%, 100%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' }
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #374151 #1f2937; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: #1f2937; }
+    *::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+    *::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+    .gradient-text { background: linear-gradient(135deg, #8b5cf6, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .glass { background: rgba(18, 18, 26, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
+    .input-valo { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.3s ease; }
+    .input-valo:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1); outline: none; }
+    .option-card { transition: all 0.2s ease; }
+    .option-card:hover { border-color: #8b5cf6; transform: translateY(-2px); }
+    .option-card.selected { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
+    .progress-bar { background: linear-gradient(90deg, #8b5cf6, #06b6d4); background-size: 200% 200%; }
+    .score-ring { stroke-dasharray: 283; transition: stroke-dashoffset 1s ease-out; }
+    .hot { color: #ef4444; }
+    .warm { color: #f59e0b; }
+    .cold { color: #6b7280; }
+    @media print { .no-print { display: none !important; } .print-only { display: block !important; } }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="bg-valo-dark text-white min-h-screen font-sans antialiased">
+  <!-- Background Effects -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-valo-purple/20 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-valo-cyan/15 rounded-full blur-3xl animate-float" style="animation-delay: -3s;"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-valo-pink/5 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-valo-purple to-valo-cyan flex items-center justify-center font-bold text-white text-xl">V</div>
+          <div>
+            <span class="font-bold text-xl gradient-text">VALO</span>
+            <span class="text-xs text-gray-400 block">Client Intelligence</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <button onclick="showLeadHistory()" class="flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/5 transition-colors text-sm text-gray-400 hover:text-white">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">History</span>
+          </button>
+          <button onclick="exportAllLeads()" class="flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-white/5 transition-colors text-sm text-gray-400 hover:text-white">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Export</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="relative pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <!-- Header -->
+      <div id="header" class="text-center mb-12 animate-fade-in">
+        <h1 class="text-4xl sm:text-5xl font-bold mb-4">
+          <span class="gradient-text">AI-Powered</span>
+          <span class="text-white"> Client Intake</span>
+        </h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto">Tell us about your business and AI goals. Our system will analyze your profile and provide personalized recommendations.</p>
+      </div>
+
+      <!-- Multi-Step Form -->
+      <div id="intakeForm" class="glass rounded-2xl p-6 sm:p-8 animate-slide-up">
+        <!-- Progress Bar -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-gray-400">Step <span id="currentStepNum">1</span> of 6</span>
+            <span id="stepName" class="text-sm font-medium text-valo-purple">Company Information</span>
+          </div>
+          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="progress-bar h-full rounded-full transition-all duration-500" style="width: 16.67%"></div>
+          </div>
+        </div>
+
+        <!-- Step 1: Company Info -->
+        <div id="step1" class="form-step">
+          <h2 class="text-2xl font-semibold mb-6">Company Information</h2>
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Company Name *</label>
+              <input type="text" id="companyName" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="Enter company name">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Company Size *</label>
+                <select id="companySize" class="input-valo w-full px-4 py-3 rounded-xl text-white bg-valo-card">
+                  <option value="">Select size</option>
+                  <option value="startup">1-10 employees</option>
+                  <option value="small">11-50 employees</option>
+                  <option value="medium">51-200 employees</option>
+                  <option value="large">201-500 employees</option>
+                  <option value="enterprise">500+ employees</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Industry *</label>
+                <select id="industry" class="input-valo w-full px-4 py-3 rounded-xl text-white bg-valo-card">
+                  <option value="">Select industry</option>
+                  <option value="technology">Technology</option>
+                  <option value="finance">Finance & Banking</option>
+                  <option value="healthcare">Healthcare</option>
+                  <option value="retail">Retail & E-commerce</option>
+                  <option value="manufacturing">Manufacturing</option>
+                  <option value="professional">Professional Services</option>
+                  <option value="education">Education</option>
+                  <option value="media">Media & Entertainment</option>
+                  <option value="real-estate">Real Estate</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Company Website</label>
+              <input type="url" id="website" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="https://...">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Current AI Usage -->
+        <div id="step2" class="form-step hidden">
+          <h2 class="text-2xl font-semibold mb-6">Current AI Usage</h2>
+          <p class="text-gray-400 mb-6">Where is your company in its AI journey?</p>
+          <div class="grid grid-cols-1 gap-4">
+            <div class="option-card p-5 rounded-xl border border-gray-700 cursor-pointer" onclick="selectAiUsage('none')" data-value="none">
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="sprout" class="w-6 h-6 text-valo-success"></i>
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-semibold text-white mb-1">Just Starting</h3>
+                  <p class="text-sm text-gray-400">No current AI usage. Exploring possibilities and looking for guidance on where to begin.</p>
+                </div>
+                <div class="check-indicator w-6 h-6 rounded-full border-2 border-gray-600 flex items-center justify-center">
+                  <i data-lucide="check" class="w-4 h-4 text-valo-purple hidden"></i>
+                </div>
+              </div>
+            </div>
+            <div class="option-card p-5 rounded-xl border border-gray-700 cursor-pointer" onclick="selectAiUsage('partial')" data-value="partial">
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="git-branch" class="w-6 h-6 text-valo-warning"></i>
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-semibold text-white mb-1">Partial Implementation</h3>
+                  <p class="text-sm text-gray-400">Using some AI tools (ChatGPT, Copilot, etc.) but no comprehensive strategy or integration.</p>
+                </div>
+                <div class="check-indicator w-6 h-6 rounded-full border-2 border-gray-600 flex items-center justify-center">
+                  <i data-lucide="check" class="w-4 h-4 text-valo-purple hidden"></i>
+                </div>
+              </div>
+            </div>
+            <div class="option-card p-5 rounded-xl border border-gray-700 cursor-pointer" onclick="selectAiUsage('full')" data-value="full">
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="rocket" class="w-6 h-6 text-valo-purple"></i>
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-semibold text-white mb-1">Advanced Integration</h3>
+                  <p class="text-sm text-gray-400">AI is embedded in workflows. Looking to scale, optimize, or explore new AI capabilities.</p>
+                </div>
+                <div class="check-indicator w-6 h-6 rounded-full border-2 border-gray-600 flex items-center justify-center">
+                  <i data-lucide="check" class="w-4 h-4 text-valo-purple hidden"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Biggest Challenges -->
+        <div id="step3" class="form-step hidden">
+          <h2 class="text-2xl font-semibold mb-6">Biggest Challenges</h2>
+          <p class="text-gray-400 mb-6">Select all that apply to your business:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('efficiency')" data-challenge="efficiency">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="clock" class="w-5 h-5 text-valo-cyan"></i>
+                <span class="text-sm font-medium">Operational Efficiency</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('data')" data-challenge="data">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="database" class="w-5 h-5 text-valo-purple"></i>
+                <span class="text-sm font-medium">Data Analysis & Insights</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('customer')" data-challenge="customer">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="users" class="w-5 h-5 text-valo-pink"></i>
+                <span class="text-sm font-medium">Customer Experience</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('content')" data-challenge="content">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="pen-tool" class="w-5 h-5 text-valo-success"></i>
+                <span class="text-sm font-medium">Content Creation</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('automation')" data-challenge="automation">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="cog" class="w-5 h-5 text-valo-warning"></i>
+                <span class="text-sm font-medium">Process Automation</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('competition')" data-challenge="competition">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="trending-up" class="w-5 h-5 text-valo-danger"></i>
+                <span class="text-sm font-medium">Competitive Pressure</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('talent')" data-challenge="talent">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="user-plus" class="w-5 h-5 text-blue-400"></i>
+                <span class="text-sm font-medium">Talent & Skills Gap</span>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="toggleChallenge('costs')" data-challenge="costs">
+              <div class="flex items-center space-x-3">
+                <i data-lucide="dollar-sign" class="w-5 h-5 text-green-400"></i>
+                <span class="text-sm font-medium">Rising Costs</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6">
+            <label class="block text-sm font-medium text-gray-300 mb-2">Other Challenges (Optional)</label>
+            <textarea id="customChallenges" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none" rows="3" placeholder="Describe any other challenges..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 4: Goals -->
+        <div id="step4" class="form-step hidden">
+          <h2 class="text-2xl font-semibold mb-6">Goals for AI Integration</h2>
+          <p class="text-gray-400 mb-6">What outcomes are you hoping to achieve? Select up to 3:</p>
+          <div class="grid grid-cols-1 gap-4">
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer flex items-center space-x-4" onclick="toggleGoal('revenue')" data-goal="revenue">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-valo-purple/20 to-valo-purple/5 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-5 h-5 text-valo-purple"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-medium text-white">Increase Revenue</h3>
+                <p class="text-xs text-gray-400">Drive sales growth and new revenue streams</p>
+              </div>
+              <div class="check-indicator w-5 h-5 rounded border border-gray-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3 text-valo-purple hidden"></i>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer flex items-center space-x-4" onclick="toggleGoal('costs')" data-goal="costs">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-valo-success/20 to-valo-success/5 flex items-center justify-center">
+                <i data-lucide="piggy-bank" class="w-5 h-5 text-valo-success"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-medium text-white">Reduce Costs</h3>
+                <p class="text-xs text-gray-400">Cut operational expenses and improve efficiency</p>
+              </div>
+              <div class="check-indicator w-5 h-5 rounded border border-gray-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3 text-valo-purple hidden"></i>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer flex items-center space-x-4" onclick="toggleGoal('experience')" data-goal="experience">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-valo-cyan/20 to-valo-cyan/5 flex items-center justify-center">
+                <i data-lucide="heart" class="w-5 h-5 text-valo-cyan"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-medium text-white">Improve Customer Experience</h3>
+                <p class="text-xs text-gray-400">Better service, personalization, and support</p>
+              </div>
+              <div class="check-indicator w-5 h-5 rounded border border-gray-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3 text-valo-purple hidden"></i>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer flex items-center space-x-4" onclick="toggleGoal('innovation')" data-goal="innovation">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-valo-pink/20 to-valo-pink/5 flex items-center justify-center">
+                <i data-lucide="lightbulb" class="w-5 h-5 text-valo-pink"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-medium text-white">Foster Innovation</h3>
+                <p class="text-xs text-gray-400">Accelerate R&D and new product development</p>
+              </div>
+              <div class="check-indicator w-5 h-5 rounded border border-gray-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3 text-valo-purple hidden"></i>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer flex items-center space-x-4" onclick="toggleGoal('decisions')" data-goal="decisions">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-valo-warning/20 to-valo-warning/5 flex items-center justify-center">
+                <i data-lucide="brain" class="w-5 h-5 text-valo-warning"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-medium text-white">Better Decision Making</h3>
+                <p class="text-xs text-gray-400">Data-driven insights and predictive analytics</p>
+              </div>
+              <div class="check-indicator w-5 h-5 rounded border border-gray-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3 text-valo-purple hidden"></i>
+              </div>
+            </div>
+            <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer flex items-center space-x-4" onclick="toggleGoal('scale')" data-goal="scale">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center">
+                <i data-lucide="maximize" class="w-5 h-5 text-blue-400"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-medium text-white">Scale Operations</h3>
+                <p class="text-xs text-gray-400">Handle growth without proportional cost increases</p>
+              </div>
+              <div class="check-indicator w-5 h-5 rounded border border-gray-600 flex items-center justify-center">
+                <i data-lucide="check" class="w-3 h-3 text-valo-purple hidden"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Budget & Timeline -->
+        <div id="step5" class="form-step hidden">
+          <h2 class="text-2xl font-semibold mb-6">Budget & Timeline</h2>
+          <div class="space-y-8">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-4">Budget Range *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer text-center" onclick="selectBudget('under-10k')" data-budget="under-10k">
+                  <div class="text-2xl font-bold text-valo-success">$</div>
+                  <div class="text-sm font-medium mt-1">Under $10K</div>
+                </div>
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer text-center" onclick="selectBudget('10k-50k')" data-budget="10k-50k">
+                  <div class="text-2xl font-bold text-valo-cyan">$$</div>
+                  <div class="text-sm font-medium mt-1">$10K - $50K</div>
+                </div>
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer text-center" onclick="selectBudget('50k-100k')" data-budget="50k-100k">
+                  <div class="text-2xl font-bold text-valo-purple">$$$</div>
+                  <div class="text-sm font-medium mt-1">$50K - $100K</div>
+                </div>
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer text-center" onclick="selectBudget('100k-plus')" data-budget="100k-plus">
+                  <div class="text-2xl font-bold text-valo-pink">$$$$</div>
+                  <div class="text-sm font-medium mt-1">$100K+</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-4">Timeline *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="selectTimeline('urgent')" data-timeline="urgent">
+                  <div class="flex items-center space-x-3">
+                    <i data-lucide="zap" class="w-5 h-5 text-valo-danger"></i>
+                    <div>
+                      <div class="font-medium">Urgent</div>
+                      <div class="text-xs text-gray-400">Within 1 month</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="selectTimeline('3months')" data-timeline="3months">
+                  <div class="flex items-center space-x-3">
+                    <i data-lucide="calendar" class="w-5 h-5 text-valo-warning"></i>
+                    <div>
+                      <div class="font-medium">Short-term</div>
+                      <div class="text-xs text-gray-400">1-3 months</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="selectTimeline('6months')" data-timeline="6months">
+                  <div class="flex items-center space-x-3">
+                    <i data-lucide="calendar-days" class="w-5 h-5 text-valo-cyan"></i>
+                    <div>
+                      <div class="font-medium">Medium-term</div>
+                      <div class="text-xs text-gray-400">3-6 months</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="option-card p-4 rounded-xl border border-gray-700 cursor-pointer" onclick="selectTimeline('flexible')" data-timeline="flexible">
+                  <div class="flex items-center space-x-3">
+                    <i data-lucide="hourglass" class="w-5 h-5 text-valo-success"></i>
+                    <div>
+                      <div class="font-medium">Flexible</div>
+                      <div class="text-xs text-gray-400">6+ months / exploring</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6: Contact Details -->
+        <div id="step6" class="form-step hidden">
+          <h2 class="text-2xl font-semibold mb-6">Contact Details</h2>
+          <p class="text-gray-400 mb-6">Last step! How can we reach you with your analysis?</p>
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">First Name *</label>
+                <input type="text" id="firstName" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="John">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Last Name *</label>
+                <input type="text" id="lastName" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="Doe">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Email Address *</label>
+              <input type="email" id="email" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="john@company.com">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
+              <input type="tel" id="phone" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="+1 (555) 000-0000">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Job Title</label>
+              <input type="text" id="jobTitle" class="input-valo w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" placeholder="CEO, CTO, Director of Operations...">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Preferred Contact Method</label>
+              <div class="flex space-x-4">
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" name="contactMethod" value="email" class="w-4 h-4 text-valo-purple bg-gray-800 border-gray-600" checked>
+                  <span class="text-sm text-gray-300">Email</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" name="contactMethod" value="phone" class="w-4 h-4 text-valo-purple bg-gray-800 border-gray-600">
+                  <span class="text-sm text-gray-300">Phone</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="radio" name="contactMethod" value="either" class="w-4 h-4 text-valo-purple bg-gray-800 border-gray-600">
+                  <span class="text-sm text-gray-300">Either</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between mt-8 pt-6 border-t border-gray-800">
+          <button id="prevBtn" onclick="prevStep()" class="flex items-center space-x-2 px-6 py-3 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 transition-all hidden">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span>Back</span>
+          </button>
+          <button id="nextBtn" onclick="nextStep()" class="flex items-center space-x-2 px-8 py-3 rounded-xl bg-gradient-to-r from-valo-purple to-valo-cyan text-white font-medium hover:opacity-90 transition-all ml-auto">
+            <span>Continue</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+          <button id="submitBtn" onclick="submitForm()" class="hidden flex items-center space-x-2 px-8 py-3 rounded-xl bg-gradient-to-r from-valo-purple to-valo-cyan text-white font-medium hover:opacity-90 transition-all ml-auto animate-pulse-glow">
+            <span>Analyze My Profile</span>
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="resultsSection" class="hidden">
+        <!-- Score Card -->
+        <div class="glass rounded-2xl p-8 mb-6 animate-slide-up">
+          <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold mb-2">Your AI Readiness Score</h2>
+            <p class="text-gray-400">Based on your responses, here's your personalized analysis</p>
+          </div>
+          
+          <div class="flex flex-col items-center">
+            <!-- Score Ring -->
+            <div class="relative w-48 h-48 mb-6">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#374151" stroke-width="8"/>
+                <circle id="scoreRing" cx="50" cy="50" r="45" fill="none" stroke="url(#scoreGradient)" stroke-width="8" stroke-linecap="round" class="score-ring" stroke-dashoffset="283"/>
+                <defs>
+                  <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#8b5cf6"/>
+                    <stop offset="100%" stop-color="#06b6d4"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="scoreValue" class="text-5xl font-bold">0</span>
+                <span id="scoreLabel" class="text-sm font-medium px-3 py-1 rounded-full mt-2">Cold</span>
+              </div>
+            </div>
+
+            <!-- Score Breakdown -->
+            <div id="scoreBreakdown" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommendation Card -->
+        <div class="glass rounded-2xl p-8 mb-6 animate-slide-up" style="animation-delay: 0.1s">
+          <h3 class="text-xl font-semibold mb-4 flex items-center">
+            <i data-lucide="lightbulb" class="w-5 h-5 mr-2 text-valo-warning"></i>
+            Recommended Next Steps
+          </h3>
+          <div id="recommendationContent" class="space-y-4">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Summary Report -->
+        <div class="glass rounded-2xl p-8 mb-6 animate-slide-up" style="animation-delay: 0.2s">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-semibold flex items-center">
+              <i data-lucide="file-text" class="w-5 h-5 mr-2 text-valo-cyan"></i>
+              Summary Report
+            </h3>
+            <div class="flex space-x-2 no-print">
+              <button onclick="copyReport()" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors text-sm">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Copy</span>
+              </button>
+              <button onclick="printReport()" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors text-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Print</span>
+              </button>
+            </div>
+          </div>
+          <div id="reportContent" class="bg-gray-900/50 rounded-xl p-6 space-y-4 text-sm">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 animate-slide-up no-print" style="animation-delay: 0.3s">
+          <button onclick="exportLeadData()" class="flex items-center space-x-2 px-8 py-4 rounded-xl bg-gradient-to-r from-valo-purple to-valo-cyan text-white font-medium hover:opacity-90 transition-all">
+            <i data-lucide="download" class="w-5 h-5"></i>
+            <span>Export Lead Data (JSON)</span>
+          </button>
+          <button onclick="resetForm()" class="flex items-center space-x-2 px-8 py-4 rounded-xl border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 transition-all">
+            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+            <span>Start New Intake</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lead History Modal -->
+      <div id="historyModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeHistory()"></div>
+        <div class="absolute inset-4 sm:inset-12 bg-valo-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="p-6 border-b border-gray-800 flex items-center justify-between">
+            <h3 class="text-xl font-semibold">Lead History</h3>
+            <button onclick="closeHistory()" class="p-2 rounded-lg hover:bg-gray-800 transition-colors">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div id="historyContent" class="flex-1 overflow-auto p-6">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800 py-8 px-4 no-print">
+    <div class="max-w-4xl mx-auto text-center text-gray-500 text-sm">
+      <p>&copy; 2026 VALO Studios. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // State
+    let currentStep = 1;
+    const formData = {
+      companyName: '',
+      companySize: '',
+      industry: '',
+      website: '',
+      aiUsage: '',
+      challenges: [],
+      customChallenges: '',
+      goals: [],
+      budget: '',
+      timeline: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      jobTitle: '',
+      contactMethod: 'email',
+      score: 0,
+      scoreBreakdown: {},
+      submittedAt: null
+    };
+
+    const steps = [
+      { name: 'Company Information', id: 'step1' },
+      { name: 'Current AI Usage', id: 'step2' },
+      { name: 'Biggest Challenges', id: 'step3' },
+      { name: 'Goals', id: 'step4' },
+      { name: 'Budget & Timeline', id: 'step5' },
+      { name: 'Contact Details', id: 'step6' }
+    ];
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateUI();
+    });
+
+    // Navigation
+    function nextStep() {
+      if (validateStep(currentStep)) {
+        if (currentStep < 6) {
+          currentStep++;
+          updateUI();
+        }
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateUI();
+      }
+    }
+
+    function updateUI() {
+      // Update progress
+      document.getElementById('currentStepNum').textContent = currentStep;
+      document.getElementById('stepName').textContent = steps[currentStep - 1].name;
+      document.getElementById('progressBar').style.width = `${(currentStep / 6) * 100}%`;
+
+      // Show/hide steps
+      document.querySelectorAll('.form-step').forEach((el, index) => {
+        el.classList.toggle('hidden', index + 1 !== currentStep);
+      });
+
+      // Update buttons
+      document.getElementById('prevBtn').classList.toggle('hidden', currentStep === 1);
+      document.getElementById('nextBtn').classList.toggle('hidden', currentStep === 6);
+      document.getElementById('submitBtn').classList.toggle('hidden', currentStep !== 6);
+
+      lucide.createIcons();
+    }
+
+    // Validation
+    function validateStep(step) {
+      switch(step) {
+        case 1:
+          if (!document.getElementById('companyName').value.trim()) {
+            shakeElement(document.getElementById('companyName'));
+            return false;
+          }
+          if (!document.getElementById('companySize').value) {
+            shakeElement(document.getElementById('companySize'));
+            return false;
+          }
+          if (!document.getElementById('industry').value) {
+            shakeElement(document.getElementById('industry'));
+            return false;
+          }
+          formData.companyName = document.getElementById('companyName').value.trim();
+          formData.companySize = document.getElementById('companySize').value;
+          formData.industry = document.getElementById('industry').value;
+          formData.website = document.getElementById('website').value.trim();
+          return true;
+        
+        case 2:
+          if (!formData.aiUsage) {
+            shakeElement(document.getElementById('step2'));
+            return false;
+          }
+          return true;
+        
+        case 3:
+          formData.customChallenges = document.getElementById('customChallenges').value.trim();
+          return true;
+        
+        case 4:
+          return true;
+        
+        case 5:
+          if (!formData.budget) {
+            shakeElement(document.getElementById('step5'));
+            return false;
+          }
+          if (!formData.timeline) {
+            shakeElement(document.getElementById('step5'));
+            return false;
+          }
+          return true;
+        
+        case 6:
+          if (!document.getElementById('firstName').value.trim()) {
+            shakeElement(document.getElementById('firstName'));
+            return false;
+          }
+          if (!document.getElementById('lastName').value.trim()) {
+            shakeElement(document.getElementById('lastName'));
+            return false;
+          }
+          if (!document.getElementById('email').value.trim() || !isValidEmail(document.getElementById('email').value)) {
+            shakeElement(document.getElementById('email'));
+            return false;
+          }
+          formData.firstName = document.getElementById('firstName').value.trim();
+          formData.lastName = document.getElementById('lastName').value.trim();
+          formData.email = document.getElementById('email').value.trim();
+          formData.phone = document.getElementById('phone').value.trim();
+          formData.jobTitle = document.getElementById('jobTitle').value.trim();
+          formData.contactMethod = document.querySelector('input[name="contactMethod"]:checked').value;
+          return true;
+        
+        default:
+          return true;
+      }
+    }
+
+    function shakeElement(el) {
+      el.style.animation = 'shake 0.5s';
+      setTimeout(() => el.style.animation = '', 500);
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // Selection Handlers
+    function selectAiUsage(value) {
+      formData.aiUsage = value;
+      document.querySelectorAll('#step2 .option-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.value === value);
+        card.querySelector('.check-indicator i').classList.toggle('hidden', card.dataset.value !== value);
+        card.querySelector('.check-indicator').classList.toggle('border-valo-purple', card.dataset.value === value);
+        card.querySelector('.check-indicator').classList.toggle('bg-valo-purple', card.dataset.value === value);
+      });
+    }
+
+    function toggleChallenge(challenge) {
+      const index = formData.challenges.indexOf(challenge);
+      if (index > -1) {
+        formData.challenges.splice(index, 1);
+      } else {
+        formData.challenges.push(challenge);
+      }
+      const card = document.querySelector(`[data-challenge="${challenge}"]`);
+      card.classList.toggle('selected', formData.challenges.includes(challenge));
+    }
+
+    function toggleGoal(goal) {
+      const index = formData.goals.indexOf(goal);
+      if (index > -1) {
+        formData.goals.splice(index, 1);
+      } else if (formData.goals.length < 3) {
+        formData.goals.push(goal);
+      } else {
+        shakeElement(document.getElementById('step4'));
+        return;
+      }
+      const card = document.querySelector(`[data-goal="${goal}"]`);
+      card.classList.toggle('selected', formData.goals.includes(goal));
+      card.querySelector('.check-indicator i').classList.toggle('hidden', !formData.goals.includes(goal));
+      card.querySelector('.check-indicator').classList.toggle('border-valo-purple', formData.goals.includes(goal));
+      card.querySelector('.check-indicator').classList.toggle('bg-valo-purple', formData.goals.includes(goal));
+    }
+
+    function selectBudget(value) {
+      formData.budget = value;
+      document.querySelectorAll('[data-budget]').forEach(card => {
+        card.classList.toggle('selected', card.dataset.budget === value);
+      });
+    }
+
+    function selectTimeline(value) {
+      formData.timeline = value;
+      document.querySelectorAll('[data-timeline]').forEach(card => {
+        card.classList.toggle('selected', card.dataset.timeline === value);
+      });
+    }
+
+    // AI Scoring Engine
+    function calculateScore() {
+      let score = 0;
+      const breakdown = {};
+
+      // Budget Score (0-30)
+      const budgetScores = { 'under-10k': 10, '10k-50k': 20, '50k-100k': 25, '100k-plus': 30 };
+      breakdown.budget = budgetScores[formData.budget] || 0;
+      score += breakdown.budget;
+
+      // Timeline Score (0-25)
+      const timelineScores = { 'urgent': 25, '3months': 20, '6months': 15, 'flexible': 10 };
+      breakdown.timeline = timelineScores[formData.timeline] || 0;
+      score += breakdown.timeline;
+
+      // Company Size Score (0-20)
+      const sizeScores = { 'startup': 15, 'small': 18, 'medium': 20, 'large': 18, 'enterprise': 15 };
+      breakdown.companySize = sizeScores[formData.companySize] || 0;
+      score += breakdown.companySize;
+
+      // Challenge Clarity Score (0-15)
+      breakdown.challenges = Math.min(formData.challenges.length * 3, 15);
+      score += breakdown.challenges;
+
+      // Goals Score (0-10)
+      breakdown.goals = formData.goals.length * 3;
+      score += breakdown.goals;
+
+      formData.score = score;
+      formData.scoreBreakdown = breakdown;
+      formData.submittedAt = new Date().toISOString();
+
+      return { score, breakdown };
+    }
+
+    function getCategory(score) {
+      if (score >= 80) return { label: 'Hot Lead', class: 'hot', color: '#ef4444' };
+      if (score >= 50) return { label: 'Warm Lead', class: 'warm', color: '#f59e0b' };
+      return { label: 'Cold Lead', class: 'cold', color: '#6b7280' };
+    }
+
+    function getRecommendation(score, category) {
+      const recommendations = {
+        hot: {
+          priority: 'High Priority - Book Sales Call Within 24 Hours',
+          actions: [
+            'Schedule immediate discovery call with senior consultant',
+            'Prepare custom AI readiness proposal',
+            'Send case studies relevant to their industry',
+            'Offer complimentary AI audit session'
+          ],
+          message: 'This lead shows strong buying signals with clear budget and urgent timeline. Ready to move forward quickly.'
+        },
+        warm: {
+          priority: 'Medium Priority - Nurture & Qualify',
+          actions: [
+            'Send educational content about AI ROI in their industry',
+            'Schedule consultative call within 1 week',
+            'Share relevant success stories and testimonials',
+            'Offer free AI readiness assessment'
+          ],
+          message: 'This lead has potential but may need more education and relationship building before closing.'
+        },
+        cold: {
+          priority: 'Low Priority - Long-term Nurturing',
+          actions: [
+            'Add to email newsletter for ongoing education',
+            'Share blog posts and thought leadership content',
+            'Re-engage in 3-6 months to reassess readiness',
+            'Offer free resources and guides'
+          ],
+          message: 'This lead is in early exploration phase. Focus on education and building awareness over time.'
+        }
+      };
+
+      return recommendations[category.class];
+    }
+
+    // Submit & Display Results
+    function submitForm() {
+      if (!validateStep(6)) return;
+
+      const { score, breakdown } = calculateScore();
+      const category = getCategory(score);
+      const recommendation = getRecommendation(score, category);
+
+      // Save to history
+      saveToHistory();
+
+      // Hide form, show results
+      document.getElementById('intakeForm').classList.add('hidden');
+      document.getElementById('header').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      // Animate score
+      animateScore(score);
+
+      // Update score label
+      const labelEl = document.getElementById('scoreLabel');
+      labelEl.textContent = category.label;
+      labelEl.className = `text-sm font-medium px-4 py-1 rounded-full mt-2 ${category.class}`;
+      labelEl.style.background = `${category.color}20`;
+
+      // Score breakdown
+      const breakdownHtml = `
+        <div class="bg-gray-900/50 rounded-xl p-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-gray-400">Budget</span>
+            <span class="font-medium">${breakdown.budget}/30</span>
+          </div>
+          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-valo-success rounded-full" style="width: ${(breakdown.budget/30)*100}%"></div>
+          </div>
+        </div>
+        <div class="bg-gray-900/50 rounded-xl p-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-gray-400">Timeline</span>
+            <span class="font-medium">${breakdown.timeline}/25</span>
+          </div>
+          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-valo-cyan rounded-full" style="width: ${(breakdown.timeline/25)*100}%"></div>
+          </div>
+        </div>
+        <div class="bg-gray-900/50 rounded-xl p-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-gray-400">Company Size</span>
+            <span class="font-medium">${breakdown.companySize}/20</span>
+          </div>
+          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-valo-purple rounded-full" style="width: ${(breakdown.companySize/20)*100}%"></div>
+          </div>
+        </div>
+        <div class="bg-gray-900/50 rounded-xl p-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-gray-400">Challenge Clarity</span>
+            <span class="font-medium">${breakdown.challenges}/15</span>
+          </div>
+          <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-valo-pink rounded-full" style="width: ${(breakdown.challenges/15)*100}%"></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('scoreBreakdown').innerHTML = breakdownHtml;
+
+      // Recommendation content
+      const recHtml = `
+        <div class="flex items-center space-x-3 mb-4">
+          <span class="px-3 py-1 rounded-full text-sm font-medium" style="background: ${category.color}20; color: ${category.color}">
+            ${recommendation.priority}
+          </span>
+        </div>
+        <p class="text-gray-300 mb-4">${recommendation.message}</p>
+        <ul class="space-y-2">
+          ${recommendation.actions.map(action => `
+            <li class="flex items-start space-x-3">
+              <i data-lucide="check-circle" class="w-5 h-5 text-valo-success flex-shrink-0 mt-0.5"></i>
+              <span class="text-gray-300">${action}</span>
+            </li>
+          `).join('')}
+        </ul>
+      `;
+      document.getElementById('recommendationContent').innerHTML = recHtml;
+
+      // Report content
+      const reportHtml = `
+        <div class="grid grid-cols-2 gap-4 border-b border-gray-800 pb-4">
+          <div>
+            <span class="text-gray-500">Lead Score</span>
+            <div class="text-2xl font-bold ${category.class}">${score}/100</div>
+          </div>
+          <div>
+            <span class="text-gray-500">Category</span>
+            <div class="text-lg font-medium" style="color: ${category.color}">${category.label}</div>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <span class="text-gray-500 text-xs uppercase tracking-wider">Company</span>
+            <p class="font-medium">${formData.companyName}</p>
+            <p class="text-gray-400">${formData.companySize} • ${formData.industry}</p>
+          </div>
+          <div>
+            <span class="text-gray-500 text-xs uppercase tracking-wider">Contact</span>
+            <p class="font-medium">${formData.firstName} ${formData.lastName}</p>
+            <p class="text-gray-400">${formData.email}</p>
+            ${formData.phone ? `<p class="text-gray-400">${formData.phone}</p>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <span class="text-gray-500 text-xs uppercase tracking-wider">Budget</span>
+              <p class="font-medium capitalize">${formData.budget.replace(/-/g, ' ')}</p>
+            </div>
+            <div>
+              <span class="text-gray-500 text-xs uppercase tracking-wider">Timeline</span>
+              <p class="font-medium capitalize">${formData.timeline.replace(/months/, ' months')}</p>
+            </div>
+          </div>
+          <div>
+            <span class="text-gray-500 text-xs uppercase tracking-wider">AI Usage</span>
+            <p class="font-medium capitalize">${formData.aiUsage}</p>
+          </div>
+          <div>
+            <span class="text-gray-500 text-xs uppercase tracking-wider">Challenges</span>
+            <p class="text-gray-300">${formData.challenges.join(', ').replace(/-/g, ' ') || 'None specified'}</p>
+          </div>
+          <div>
+            <span class="text-gray-500 text-xs uppercase tracking-wider">Goals</span>
+            <p class="text-gray-300">${formData.goals.join(', ').replace(/-/g, ' ') || 'None specified'}</p>
+          </div>
+          ${formData.customChallenges ? `
+            <div>
+              <span class="text-gray-500 text-xs uppercase tracking-wider">Additional Challenges</span>
+              <p class="text-gray-300">${formData.customChallenges}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      document.getElementById('reportContent').innerHTML = reportHtml;
+
+      lucide.createIcons();
+    }
+
+    function animateScore(targetScore) {
+      const ring = document.getElementById('scoreRing');
+      const valueEl = document.getElementById('scoreValue');
+      const offset = 283 - (283 * targetScore / 100);
+      
+      ring.style.strokeDashoffset = offset;
+
+      let current = 0;
+      const duration = 1000;
+      const increment = targetScore / (duration / 16);
+      
+      const animate = () => {
+        current += increment;
+        if (current < targetScore) {
+          valueEl.textContent = Math.round(current);
+          requestAnimationFrame(animate);
+        } else {
+          valueEl.textContent = targetScore;
+        }
+      };
+      animate();
+    }
+
+    // Storage
+    function saveToHistory() {
+      const leads = JSON.parse(localStorage.getItem('valoLeads') || '[]');
+      leads.push({ ...formData });
+      localStorage.setItem('valoLeads', JSON.stringify(leads));
+    }
+
+    function showLeadHistory() {
+      const leads = JSON.parse(localStorage.getItem('valoLeads') || '[]');
+      const content = document.getElementById('historyContent');
+      
+      if (leads.length === 0) {
+        content.innerHTML = '<p class="text-gray-400 text-center py-8">No leads recorded yet.</p>';
+      } else {
+        content.innerHTML = leads.slice().reverse().map((lead, i) => {
+          const category = getCategory(lead.score);
+          return `
+            <div class="bg-gray-900/50 rounded-xl p-4 mb-4">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h4 class="font-medium">${lead.companyName}</h4>
+                  <p class="text-sm text-gray-400">${lead.firstName} ${lead.lastName} • ${lead.email}</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-2xl font-bold ${category.class}">${lead.score}</span>
+                  <p class="text-xs" style="color: ${category.color}">${category.label}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-sm text-gray-400">
+                <span>${new Date(lead.submittedAt).toLocaleDateString()}</span>
+                <span>${lead.budget.replace(/-/g, ' ')} • ${lead.timeline}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistory() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    // Export Functions
+    function exportLeadData() {
+      const dataStr = JSON.stringify(formData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lead-${formData.companyName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAllLeads() {
+      const leads = JSON.parse(localStorage.getItem('valoLeads') || '[]');
+      const dataStr = JSON.stringify(leads, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `all-leads-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyReport() {
+      const report = document.getElementById('reportContent').innerText;
+      navigator.clipboard.writeText(report).then(() => {
+        alert('Report copied to clipboard!');
+      });
+    }
+
+    function printReport() {
+      window.print();
+    }
+
+    function resetForm() {
+      currentStep = 1;
+      Object.keys(formData).forEach(key => {
+        if (Array.isArray(formData[key])) formData[key] = [];
+        else if (typeof formData[key] === 'object' && formData[key] !== null) formData[key] = {};
+        else formData[key] = '';
+      });
+      
+      // Clear inputs
+      document.querySelectorAll('input, select, textarea').forEach(el => {
+        el.value = '';
+      });
+      document.querySelectorAll('.option-card').forEach(el => {
+        el.classList.remove('selected');
+      });
+      document.querySelectorAll('.check-indicator i').forEach(el => {
+        el.classList.add('hidden');
+      });
+      document.querySelectorAll('.check-indicator').forEach(el => {
+        el.classList.remove('border-valo-purple', 'bg-valo-purple');
+      });
+
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('intakeForm').classList.remove('hidden');
+      document.getElementById('header').classList.remove('hidden');
+      
+      // Reset score ring
+      document.getElementById('scoreRing').style.strokeDashoffset = 283;
+      
+      updateUI();
+    }
+  </script>
+</body>
+</html>
